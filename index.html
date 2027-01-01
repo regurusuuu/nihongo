@@ -27,7 +27,7 @@ main{width:min(704px,90%);margin:clamp(16px,4vh,54px) auto 40px}
 small{font:14px Georgia;color:#747a72;letter-spacing:.07em}
 .score{color:var(--green)}
 .score i svg{width:18px}
-#track{display:flex;gap:2px;margin:12px 0 24px}
+#track{display:flex;gap:6px;margin:12px 0 24px}
 #track span{height:5px;background:#e4e4db;border-radius:6px;flex:1}
 #track .current{background:#d4543a}
 #track .done{background:var(--green)}
@@ -71,7 +71,7 @@ dialog h2{margin:0}
 header{padding:18px 5%}.brand{font-size:20px;gap:7px}.brand>svg{width:33px;height:33px}
 nav{gap:12px}nav button:last-child{padding-left:12px}
 main{margin-top:14px}.hero{height:168px}#save{top:10px;right:10px;width:34px;height:34px}
-#reading{font-size:14px}#track{margin-bottom:18px;gap:1px}
+#reading{font-size:14px}#track{margin-bottom:18px;gap:4px}
 .answer{font-size:14px;gap:11px;padding:12px;min-height:62px}.answer b{width:30px;height:32px}
 h2{font-size:14px;margin:21px 0 15px}#answers{gap:10px}
 }
@@ -119,11 +119,17 @@ h2{font-size:14px;margin:21px 0 15px}#answers{gap:10px}
 <button class="skip" id="skip">スキップ<i><svg><use href="#arrow"/></svg></i></button>
 <div class="feedback" id="feedback" hidden><strong role="status"></strong><button class="next" id="next"></button></div>
 </section>
-<section id="result" hidden></section>
+<section id="result" hidden>
+<h2 id="summary"></h2>
+<h1 id="points"></h1>
+<p id="progress"></p>
+<button class="next" id="continue"></button>
+<button class="skip" id="retry">このセットをもう一度解く</button>
+</section>
 </main>
 <dialog><div class="row"><h2></h2><button aria-label="閉じる" onclick="this.closest('dialog').close()"><i><svg><use href="#cross"/></svg></i></button></div><div id="content"></div></dialog>
 <script>
-const questions=[
+const questionBank=[
 ['古色蒼然','こしょくそうぜん',1,'華やかで、ひときわ目を引くさま','長い年月を経て、いかにも古びて見えるさま','静まり返って、人の気配がないさま','草木が青々と生い茂っているさま'],
 ['矜持','きょうじ',2,'他人の成功をうらやむ気持ち','過ちを恥じて悔やむ気持ち','自分の能力や立場に対する誇り','相手の気持ちを思いやる心'],
 ['等閑視','とうかんし',0,'いい加減に扱って放っておくこと','すべてを平等に扱うこと','物事の成り行きを注意深く見守ること','相手の欠点を厳しく指摘すること'],
@@ -190,7 +196,8 @@ const questions=[
 ["精悍","せいかん",1,"表情が柔らかく親しみやすいさま","顔つきや態度に勇ましさと鋭さが表れるさま","物静かで感情を表に出さないさま","身なりが整い清潔感があるさま"],
 ["やおら","",3,"いきなり勢いよく動き出すさま","休むことなく動き続けるさま","何度もためらって立ち止まるさま","ゆっくりと、静かに動き始めるさま"]
 ]
-const total=questions.length
+const total=questionBank.length
+const questions=questionBank.slice()
 const $=id=>document.getElementById(id)
 const icon=name=>'<i><svg><use href="#'+name+'"/></svg></i>'
 for(let j=0;j<56;j++){
@@ -210,13 +217,34 @@ $('save').onclick=()=>{
  mark()
  try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
 }
-$('total').textContent=total
+const setSize=10
+let start=0,end=0
+function startRound(){
+ for(let i=total-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  const temp=questions[i]
+  questions[i]=questions[j]
+  questions[j]=temp
+ }
+ startSet(0)
+}
+function startSet(offset){
+ start=offset
+ end=Math.min(start+setSize,total)
+ index=start
+ score=0
+ $('total').textContent=end-start
+ $('quiz').hidden=false
+ $('result').hidden=true
+ render()
+ window.scrollTo(0,0)
+}
 function render(){
  locked=false
  const [term,reading,correct,...answers]=questions[index]
- $('number').textContent=String(index+1).padStart(2,'0')
+ $('number').textContent=String(index-start+1).padStart(2,'0')
  $('count').textContent=score
- $('track').innerHTML=questions.map((_,i)=>'<span class="'+(i<index?'done':i===index?'current':'')+'"></span>').join('')
+ $('track').innerHTML=questions.slice(start,end).map((_,i)=>'<span class="'+(i<index-start?'done':i===index-start?'current':'')+'"></span>').join('')
  const lines=term==='船頭多くして船山に上る'?['船頭多くして','船山に上る']:term.split('、')
  $('term').classList.toggle('long',lines.length>1)
  $('term').style.setProperty('--letters',term.length)
@@ -251,34 +279,33 @@ function answer(choice){
  $('feedback').hidden=false
  $('feedback').className='feedback '+(right||choice<0?'good':'bad')
  $('feedback').firstElementChild.textContent=right?'正解です！':(choice<0?'':'不正解。')+'正解は '+ 'ABCD'[correct]+' です'
- $('next').innerHTML=(index===questions.length-1?'結果を見る':'次の問題')+icon('arrow')
+ $('next').innerHTML=(index===end-1?'結果を見る':'次の問題')+icon('arrow')
  $('next').focus({preventScroll:true})
  $('next').scrollIntoView({block:'nearest'})
 }
 $('skip').onclick=()=>answer(-1)
 $('next').onclick=()=>{
- if(++index<questions.length)render()
+ if(++index<end)render()
  else{
- $('quiz').hidden=true
- $('result').hidden=false
- $('result').innerHTML='<h2>おつかれさまでした！</h2><h1>'+score+' / '+total+'</h1><p>'+total+'問中 '+score+' 問正解です。</p><button class="next">もう一度挑戦する</button>'
- $('result').querySelector('button').onclick=()=>{
- index=score=0
- $('quiz').hidden=false
- $('result').hidden=true
- render()
- }
+  $('quiz').hidden=true
+  $('result').hidden=false
+  $('summary').textContent='第'+(start/setSize+1)+'セットの結果'
+  $('points').textContent=score+' / '+(end-start)
+  $('progress').textContent=end===total?'全'+total+'問、おつかれさまでした！':'全'+total+'問のうち'+end+'問が終了しました。'
+  $('continue').textContent=end===total?'シャッフルしてもう一度':'次の'+Math.min(setSize,total-end)+'問へ'
  }
  window.scrollTo(0,0)
 }
+$('continue').onclick=()=>end===total?startRound():startSet(end)
+$('retry').onclick=()=>startSet(start)
 function show(title,html){
  const dialog=document.querySelector('dialog')
  dialog.querySelector('h2').textContent=title
  $('content').innerHTML=html
  dialog.showModal()
 }
-$('library').onclick=()=>show('保存した言葉',questions.filter(q=>saved.has(q[0])).map(([t,r,c,...a])=>'<div class="entry"><b>'+t+'</b><small>'+r+'</small><br>'+a[c]+'</div>').join('')||'<p>言葉の右上にあるしおりを押すと、ここで意味を見返せます。</p>')
-$('help').onclick=()=>show('遊び方','<p>全'+total+'問。言葉に合う意味を4つの選択肢から選びます。</p><p>スキップすると正解を確認できます。得点には加算されません。</p><p>覚えておきたい言葉は、右上のしおりで保存できます。</p>')
-render()
+$('library').onclick=()=>show('保存した言葉',questionBank.filter(q=>saved.has(q[0])).map(([t,r,c,...a])=>'<div class="entry"><b>'+t+'</b><small>'+r+'</small><br>'+a[c]+'</div>').join('')||'<p>言葉の右上にあるしおりを押すと、ここで意味を見返せます。</p>')
+$('help').onclick=()=>show('遊び方','<p>全'+total+'問をランダムな順番で'+setSize+'問ずつ出題します。言葉に合う意味を4つの選択肢から選びます。</p><p>スキップすると正解を確認できます。得点には加算されません。</p><p>覚えておきたい言葉は、右上のしおりで保存できます。</p>')
+startRound()
 </script>
 </html>
