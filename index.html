@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にほんご ｜ 語彙クイズ</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#263934;--red:#c54932;--line:#dfdfd5;--green:#23695c;--serif:"Hiragino Mincho ProN","Yu Mincho",serif}
+body{margin:0;background:#f8f7f1;color:var(--ink);font:15px/1.6 "Hiragino Sans","Yu Gothic",sans-serif}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid #398b91;outline-offset:3px}
+svg{display:block}
+i{display:inline-flex;align-items:center}
+i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+header,nav,.bar,.row,.answer,.brand,.feedback{display:flex;align-items:center}
+header,.bar,.row,.feedback{justify-content:space-between}
+header{max-width:1120px;margin:auto;padding:24px 32px}
+.brand{gap:12px;font:bold 24px var(--serif);letter-spacing:.1em}
+.brand>svg{width:39px;height:39px}
+nav{gap:22px}
+nav button,.skip,.score,.next{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+nav button:hover,.skip:hover{color:var(--red)}
+nav button:last-child{border-left:1px solid var(--line);padding:3px 0 3px 20px}
+main{width:min(704px,90%);margin:clamp(16px,4vh,54px) auto 40px}
+.bar{font-weight:600;font-size:14px;letter-spacing:.06em}
+.bar b{font:600 21px Georgia;color:var(--red);margin:0 4px}
+small{font:14px Georgia;color:#747a72;letter-spacing:.07em}
+.score{color:var(--green)}
+.score i svg{width:18px}
+#track{display:flex;gap:6px;margin:12px 0 24px}
+#track span{height:5px;background:#e4e4db;border-radius:6px;flex:1}
+#track .current{background:#d4543a}
+#track .done{background:var(--green)}
+.hero{position:relative;height:clamp(180px,24vh,228px);overflow:hidden;background:radial-gradient(circle at 14.35% 32.7%,#dc6445 0 clamp(18px,5vw,33px),transparent calc(clamp(18px,5vw,33px) + 1px)) left top/100% 100% no-repeat,linear-gradient(#f5edda,#fff9e9);border-radius:18px;display:grid;place-items:center;box-shadow:0 0 0 1px #473c2410}
+.art{position:absolute;width:100%;height:100%}
+.word{text-align:center;position:relative}
+h1{font:600 clamp(38px,7vw,62px)/1.4 var(--serif);margin:0;letter-spacing:.13em;text-indent:.13em;color:#202f2b}
+#reading{font:500 16px var(--serif);letter-spacing:.24em;text-indent:.24em;margin-top:8px}
+#save{position:absolute;right:16px;top:15px;background:#fffffbd9;border:1px solid #453e2620;border-radius:50%;width:39px;height:39px;display:grid;place-items:center}
+#save[aria-pressed=true] svg{fill:var(--red);color:var(--red)}
+h2{text-align:center;font-size:16px;font-weight:600;letter-spacing:.06em;margin:26px 0 18px}
+#answers{display:grid;gap:12px}
+.answer{width:100%;text-align:left;background:#fffefa;border:1px solid var(--line);border-radius:13px;padding:13px 21px 13px 16px;gap:17px;min-height:66px;box-shadow:0 2px 3px #30291106;font-size:16px;letter-spacing:.02em}
+.answer b{font:600 17px Georgia;display:grid;place-items:center;width:36px;height:36px;flex:none;background:#f1f1ea;color:#535f55;border-radius:9px}
+.answer i{margin-left:auto;color:#c9cec4}
+@media(hover:hover){.answer:enabled:hover{border-color:#7b998e;background:#fbfff9}.answer:enabled:hover b{background:#dcece4}}
+.answer:disabled{cursor:default;opacity:1}
+.answer.good,.answer.bad{background:var(--bg);border-color:var(--tone)}
+.good{--tone:var(--green);--bg:#e9f4ed}.bad{--tone:var(--red);--bg:#fff0ea}
+.answer:is(.good,.bad) b,.next{background:var(--tone,var(--green));color:white}
+.answer:is(.good,.bad) i,.feedback strong{color:var(--tone)}
+.skip{margin:23px auto;color:#68736b;padding:5px 12px}
+.feedback{margin-top:19px;gap:10px}
+.next{padding:12px 24px;border-radius:30px;justify-content:center}
+.next{background:var(--green)}.next:hover{background:#18473f}
+dialog{width:min(450px,90%);padding:24px;border:none;border-radius:18px;color:inherit;background:#fffefa}
+dialog::backdrop{background:#13262055}
+dialog h2{margin:0}
+.entry{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}
+.entry small{margin-left:10px}
+#result{text-align:center}
+#result h1{color:var(--green)}
+#result button{margin:24px auto}
+[hidden]{display:none}
+@media(max-width:600px){
+header{padding:18px 5%}.brand{font-size:20px;gap:7px}.brand>svg{width:33px;height:33px}
+nav{gap:12px}nav button:last-child{padding-left:12px}
+main{margin-top:14px}.hero{height:168px}#save{top:10px;right:10px;width:34px;height:34px}
+#reading{font-size:14px}#track{margin-bottom:18px;gap:4px}
+.answer{font-size:14px;gap:11px;padding:12px;min-height:62px}.answer b{width:30px;height:32px}
+h2{font-size:14px;margin:21px 0 15px}#answers{gap:10px}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></symbol>
+<symbol id="circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</defs></svg>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c84931"/><circle cx="20" cy="11" r="4" fill="#fff9e8"/><path fill="#fff9e8" d="M7 15q8 0 12 4v12q-5-4-12-4zm26 0q-8 0-12 4v12q5-4 12-4z"/></svg>にほんご</div>
+<nav><button id="library"><i><svg><use href="#bookmark"/></svg></i>保存した言葉</button>
+<button id="help" aria-label="遊び方"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17v.1"/></svg></i></button></nav>
+</header>
+<main>
+<section id="quiz">
+<div class="bar"><div>第 <b id="number"></b> 問　<small>/　10</small></div><div class="score"><i><svg><use href="#check"/></svg></i>正解 <span id="count"></span></div></div>
+<div id="track"></div>
+<div class="hero">
+<svg class="art" viewBox="0 0 704 220" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<filter id="paper"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+<filter id="rough" x="-10%" y="-15%" width="120%" height="140%"><feTurbulence baseFrequency=".055 .14" numOctaves="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+<path id="pine" d="M0 0-1-23-12-20-6-26-10-25-4-33-9-31-4-39-7-38-2-46-4-45 0-60 4-44 2-46 8-36 4-38 10-30 5-32 11-24 6-26 13-19 1-23 1 0Z"/>
+</defs>
+<path fill="#fffbef" d="M0 81h70q6-7 15-3 13-9 25 1h38l30 3-178 3ZM467 104h94q11-10 24-6 17-14 35 4h84v5H470Z"/>
+<g stroke="#495954" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M525 60q8-1 12 5 2-8 11-10M559 77q5-2 10 2 1-5 7-7M583 48q6 0 9 4 2-6 9-7"/></g>
+<g filter="url(#rough)">
+<path fill="#dadbc6" d="M-8 90 54 111 110 97 156 124 186 120 259 160 361 198 481 156 524 138 566 142 632 103 720 89V230H-8Z"/>
+<path fill="#b3c4b4" d="M-8 73 27 85 52 103 93 116 145 148 190 149 257 177 377 201 471 177 570 149 600 138 660 100 715 81V230H-8Z"/>
+<path fill="#829f93" d="M-8 112 78 138 116 161 200 177 284 205 389 216 499 181 522 177 588 142 611 144 666 126 715 97V230H-8Z"/>
+<path fill="#507970" d="M-8 138 57 152 98 177 161 185 221 211 316 226H420L525 198 583 171 631 159 712 129V235H-8Z"/>
+<path fill="#2c574f" d="M-8 162 52 180 88 201 160 213 210 230H470L603 199 711 151V231H-8Z"/>
+</g>
+<g id="trees" fill="#214d46"></g>
+<rect width="100%" height="100%" filter="url(#paper)" opacity=".24" style="mix-blend-mode:multiply"/>
+</svg>
+<div class="word"><h1 id="term"></h1><div id="reading"></div></div>
+<button id="save" aria-label="言葉を保存"><i><svg><use href="#bookmark"/></svg></i></button>
+</div>
+<h2>この言葉の意味はどれでしょう？</h2>
+<div id="answers"></div>
+<button class="skip" id="skip">スキップ<i><svg><use href="#arrow"/></svg></i></button>
+<div class="feedback" id="feedback" hidden><strong role="status"></strong><button class="next" id="next"></button></div>
+</section>
+<section id="result" hidden></section>
+</main>
+<dialog><div class="row"><h2></h2><button aria-label="閉じる" onclick="this.closest('dialog').close()"><i><svg><use href="#cross"/></svg></i></button></div><div id="content"></div></dialog>
+<script>
+const questions=[
+['古色蒼然','こしょくそうぜん',1,'華やかで、ひときわ目を引くさま','長い年月を経て、いかにも古びて見えるさま','静まり返って、人の気配がないさま','草木が青々と生い茂っているさま'],
+['矜持','きょうじ',2,'他人の成功をうらやむ気持ち','過ちを恥じて悔やむ気持ち','自分の能力や立場に対する誇り','相手の気持ちを思いやる心'],
+['等閑視','とうかんし',0,'いい加減に扱って放っておくこと','すべてを平等に扱うこと','物事の成り行きを注意深く見守ること','相手の欠点を厳しく指摘すること'],
+['涵養','かんよう',3,'体を休めて気力を取り戻すこと','人の失敗を広い心で許すこと','知識を人に伝え広めること','水が染み込むように、少しずつ養い育てること'],
+['泰山北斗','たいざんほくと',1,'同じ志を持って集まった仲間','ある分野で最も優れ、尊敬される人','困難にも動じない強い意志','遠く離れた場所にいる友人'],
+['奢侈','しゃし',0,'度を越したぜいたく','自分の才能をひけらかすこと','必要以上に遠慮すること','相手を見下した態度'],
+['敷衍','ふえん',2,'要点だけを短くまとめること','間違いを正して書き直すこと','意味を広げたり、詳しく説明したりすること','言葉の由来を調べること'],
+['金科玉条','きんかぎょくじょう',3,'代々受け継がれた貴重な品','美しい言葉で飾られた文章','苦労の末に得た報酬','とても大切にして守るべききまり'],
+['瑕疵','かし',1,'物事の隠れた長所','本来備わっているべきものが欠けていること','物事の始まりとなるきっかけ','意見が互いに食い違うこと'],
+['梁山泊','りょうざんぱく',0,'優れた人物たちが集まる場所','俗世を離れて静かに過ごす場所','旅の途中で立ち寄る宿','商人たちが品物を売り買いする場所']
+]
+const $=id=>document.getElementById(id)
+const icon=name=>'<i><svg><use href="#'+name+'"/></svg></i>'
+for(let j=0;j<56;j++){
+ const x=j*4.4, s=(1-x/135)*(.4+.8*Math.abs(Math.sin(j*7.4)))
+ $('trees').innerHTML+='<use href="#pine" transform="translate('+(j%2?704-x:x)+' '+(193+x*.32)+') scale('+s+')"/>'
+}
+let index=0,score=0,locked=false,saved=new Set()
+const key='nihongo.saved'
+try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+function mark(){
+ $('save').setAttribute('aria-pressed',saved.has(questions[index][0]))
+}
+$('save').onclick=()=>{
+ const word=questions[index][0]
+ if(saved.has(word)) saved.delete(word)
+ else saved.add(word)
+ mark()
+ try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+}
+function render(){
+ locked=false
+ const [term,reading,correct,...answers]=questions[index]
+ $('number').textContent=String(index+1).padStart(2,'0')
+ $('count').textContent=score
+ $('track').innerHTML=questions.map((_,i)=>'<span class="'+(i<index?'done':i===index?'current':'')+'"></span>').join('')
+ $('term').textContent=term
+ $('reading').textContent=reading
+ mark()
+ $('answers').replaceChildren()
+ answers.forEach((a,i)=>{
+ const button=document.createElement('button')
+ button.className='answer'
+ button.innerHTML='<b>'+'ABCD'[i]+'</b>'+a+icon('circle')
+ button.onclick=()=>answer(i)
+ $('answers').append(button)
+ })
+ $('feedback').hidden=true
+ $('skip').hidden=false
+}
+function answer(choice){
+ if(locked)return
+ locked=true
+ const correct=questions[index][2],right=choice===correct
+ if(right)$('count').textContent=++score
+ Array.from($('answers').children).forEach((b,i)=>{
+ b.disabled=true
+ if(i===correct||i===choice){
+ b.classList.add(i===correct?'good':'bad')
+ b.lastElementChild.outerHTML=icon(i===correct?'check':'cross')
+ }
+ })
+ $('skip').hidden=true
+ $('feedback').hidden=false
+ $('feedback').className='feedback '+(right||choice<0?'good':'bad')
+ $('feedback').firstElementChild.textContent=right?'正解です！':(choice<0?'':'不正解。')+'正解は '+ 'ABCD'[correct]+' です'
+ $('next').innerHTML=(index===questions.length-1?'結果を見る':'次の問題')+icon('arrow')
+ $('next').focus({preventScroll:true})
+ $('next').scrollIntoView({block:'nearest'})
+}
+$('skip').onclick=()=>answer(-1)
+$('next').onclick=()=>{
+ if(++index<questions.length)render()
+ else{
+ $('quiz').hidden=true
+ $('result').hidden=false
+ $('result').innerHTML='<h2>おつかれさまでした！</h2><h1>'+score+' / 10</h1><p>10問中 '+score+' 問正解です。</p><button class="next">もう一度挑戦する</button>'
+ $('result').querySelector('button').onclick=()=>{
+ index=score=0
+ $('quiz').hidden=false
+ $('result').hidden=true
+ render()
+ }
+ }
+ window.scrollTo(0,0)
+}
+function show(title,html){
+ const dialog=document.querySelector('dialog')
+ dialog.querySelector('h2').textContent=title
+ $('content').innerHTML=html
+ dialog.showModal()
+}
+$('library').onclick=()=>show('保存した言葉',questions.filter(q=>saved.has(q[0])).map(([t,r,c,...a])=>'<div class="entry"><b>'+t+'</b><small>'+r+'</small><br>'+a[c]+'</div>').join('')||'<p>言葉の右上にあるしおりを押すと、ここで意味を見返せます。</p>')
+$('help').onclick=()=>show('遊び方','<p>全10問。言葉に合う意味を4つの選択肢から選びます。</p><p>スキップすると正解を確認できます。得点には加算されません。</p><p>覚えておきたい言葉は、右上のしおりで保存できます。</p>')
+render()
+</script>
+</html>
