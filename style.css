@@ -68,6 +68,23 @@ main{margin-top:14px}.hero{height:168px}#save{top:10px;right:10px;width:34px;hei
 #reading{font-size:14px}#track{margin-bottom:18px;gap:4px}
 .answer{font-size:14px;gap:11px;padding:12px;min-height:62px}.answer b{width:30px;height:32px}
 h2{font-size:14px;margin:21px 0 15px}#answers{gap:10px;margin-top:18px}
+.feedback{
+ position:sticky;
+ bottom:0;
+ margin-top:4px;
+ padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));
+ background:#f8f7f1;
+ font-size:14px;
+}
+#next{flex:none;padding-inline:18px}
+}
+@media(max-width:600px) and (max-height:740px){
+ header{padding-block:10px}
+ main{margin-top:6px}
+ #track{margin:8px 0 12px}
+ .hero{height:clamp(108px,20svh,145px)}
+ #answers{margin-top:12px;gap:8px}
+ .answer{min-height:54px;padding-block:7px;line-height:1.4}
 }
 .icon-defs{position:absolute}
 .paper-texture{mix-blend-mode:multiply}
